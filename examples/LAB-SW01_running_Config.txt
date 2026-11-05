@@ -1,0 +1,45 @@
+version 17.9
+hostname LAB-SW01
+!
+license udi pid C9300-48P sn LICENSEFALLBACK001
+!
+vlan 10
+ name USERS
+!
+interface GigabitEthernet1/0/1
+ description User device
+ switchport access vlan 10
+ switchport mode access
+ ip arp inspection trust
+!
+interface GigabitEthernet1/0/2
+ description Phone
+ switchport voice vlan 20
+ switchport mode access
+ ip arp inspection limit rate 150
+!
+interface GigabitEthernet1/0/3
+ switchport mode access
+!
+interface TenGigabitEthernet1/1/1
+ description ROUTED-UPLINK
+ no switchport
+ ip address 192.0.2.1 255.255.255.252
+ ip address 198.51.100.1 255.255.255.252 secondary
+ ip ospf 100 area 0
+!
+interface Port-channel10
+ description ROUTED-PC
+ no switchport
+ ip address 203.0.113.1 255.255.255.252
+!
+interface Vlan10
+ ip address 192.0.2.254 255.255.255.0
+!
+router bgp 65001
+ bgp router-id 192.0.2.254
+ neighbor 192.0.2.2 remote-as 65002
+ address-family ipv4
+  neighbor 192.0.2.2 activate
+ exit-address-family
+!

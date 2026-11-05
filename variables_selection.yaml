@@ -1,0 +1,45 @@
+# Catalyst Config Auditor v1.3.9 - selective offline extraction.
+# Serial_Number: show inventory -> show version -> license udi fallback.
+# The auditor reads Backups/Commands_Output.txt when available during --vars.
+# routed_interfaces now appears in Variables/var_interfaces.yaml, not var_main.yaml.
+# Note: editing templates may reveal sensitive credentials; secure YAML files.
+# DAI is extracted only when explicitly configured per interface.
+# arp_trust: true means the trust command exists.
+# arp_limit_rate: N means the rate command exists.
+# Missing keys never trigger default DAI commands in Jinja2.
+extract:
+  hostname: true
+  banner:
+    serial_number: true
+    location: true
+    city: false
+  vlans:
+    enabled: true
+    ids: []
+  svis:
+    enabled: true
+    include_all: true
+    fields: [name, description, shutdown, ip_addresses]
+  loopbacks:
+    enabled: true
+    include_all: true
+  routed_interfaces:
+    enabled: true
+    include_all: true
+  bgp:
+    enabled: true
+    fields: [asn, router_id, neighbors]
+    include_passwords: true  # Protect generated files; secrets may be present.
+  interfaces:
+    enabled: true
+    mode: access              # access | all
+    fields: [name, description, access_vlan, voice_vlan, mode, arp_trust, arp_limit_rate]
+    arp_inspection: true      # Enable optional arp_trust and arp_limit_rate fields
+    include_dai_interfaces: true
+    compact: false
+  ntp:
+    enabled: false
+  tacacs:
+    enabled: false
+  ospf:
+    enabled: false

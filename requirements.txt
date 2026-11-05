@@ -1,0 +1,7 @@
+# Catalyst Config Auditor v1.3.9 (Windows, Python 3.10+)
+netmiko
+PyYAML
+Jinja2
+ttp
+ntc-templates
+textfsm

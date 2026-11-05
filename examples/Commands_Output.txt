@@ -1,0 +1,40 @@
+
+====================================================================
+show version
+====================================================================
+Cisco IOS XE Software, Version 17.9.5
+LAB-SW01 uptime is 12 days
+Processor board ID VERSIONFALLBACK
+System image file is "flash:packages.conf"
+
+
+====================================================================
+show inventory
+====================================================================
+NAME: "1", DESCR: "C9300 chassis"
+PID: C9300-48P, VID: V03, SN: TESTCHASSIS001
+NAME: "Power supply", DESCR: "PSU"
+PID: PWR-C1-715WAC, VID: V01, SN: PSUSNEXCLUDE
+
+
+====================================================================
+show interfaces status
+====================================================================
+Port Name Status Vlan Duplex Speed Type
+Gi1/0/1 USER connected 10 a-full a-1000 10/100/1000BaseTX
+
+
+====================================================================
+show ip interface brief
+====================================================================
+Interface              IP-Address      OK? Method Status Protocol
+Vlan10                 192.0.2.254     YES manual up up
+
+
+====================================================================
+show environment all
+====================================================================
+FAN: good
+
+PSU 1: good
+

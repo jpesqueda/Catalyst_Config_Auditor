@@ -1,0 +1,3 @@
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.0.2.1              12   aaaa.bbbb.cccc  ARPA   Vlan10
+Internet  192.0.2.2               0   dddd.eeee.ffff  ARPA   Vlan20

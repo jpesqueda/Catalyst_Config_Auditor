@@ -1,0 +1,4 @@
+<!-- Cisco IOS-XE show ip arp inspection interfaces: tabular variant. -->
+<group name="interfaces*" method="table">
+{{ interface | re("[A-Za-z]+[0-9][^ ]*") }} {{ trust | re("(?:Trusted|Untrusted)") }} {{ rate }} {{ burst }}
+</group>

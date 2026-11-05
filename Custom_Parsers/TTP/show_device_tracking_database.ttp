@@ -1,0 +1,4 @@
+<!-- Cisco IOS-XE show device-tracking database: IP MAC VLAN interface state. -->
+<group name="entries*" method="table">
+{{ ip | IP }} {{ mac | MAC }} {{ vlan | DIGIT }} {{ interface }} {{ state }}
+</group>

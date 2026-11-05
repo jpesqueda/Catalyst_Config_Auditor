@@ -1,0 +1,48 @@
+{# Generic access-port baseline; adapt these policies to your design. -#}
+{% for intf in interfaces if (intf.mode | default('access')) in ('access', none) and not (intf.is_routed | default(false)) -%}
+interface {{ intf.name }}
+{%- if intf.description | default(none) is not none %}
+ description {{ intf.description }}
+{%- endif %}
+{%- if intf.access_vlan | default(none) is not none %}
+ switchport access vlan {{ intf.access_vlan }}
+{%- endif %}
+ switchport mode access
+ switchport nonegotiate
+{%- if intf.voice_vlan | default(none) is not none %}
+ switchport voice vlan {{ intf.voice_vlan }}
+{%- endif %}
+ switchport port-security maximum 3
+ switchport port-security violation restrict
+ switchport port-security aging time 2
+ switchport port-security aging type inactivity
+ switchport port-security
+{%- if intf.arp_trust | default(false) %}
+ ip arp inspection trust
+{%- endif %}
+{%- if intf.arp_limit_rate | default(none) is not none %}
+ ip arp inspection limit rate {{ intf.arp_limit_rate }}
+{%- endif %}
+ load-interval 30
+ ipv6 nd raguard attach-policy HOST_POLICY
+ snmp trap mac-notification change added
+ snmp trap mac-notification change removed
+ no snmp trap link-status
+ trust device cisco-phone
+ auto qos voip cisco-phone
+ ip dhcp snooping limit rate 5
+ logging event link-status
+!
+{% endfor -%}
+interface TenGigabitEthernet1/1/1
+ description {{ routed_interfaces[0].description }}
+ no switchport
+ ip address {{ routed_interfaces[0].ip_addresses[0].ip }} {{ routed_interfaces[0].ip_addresses[0].mask }}
+ ip address {{ routed_interfaces[0].ip_addresses[1].ip }} {{ routed_interfaces[0].ip_addresses[1].mask }} secondary
+ ip ospf 100 area 0
+!
+interface Port-channel10
+ description {{ routed_interfaces[1].description }}
+ no switchport
+ ip address {{ routed_interfaces[1].ip_addresses[0].ip }} {{ routed_interfaces[1].ip_addresses[0].mask }}
+!

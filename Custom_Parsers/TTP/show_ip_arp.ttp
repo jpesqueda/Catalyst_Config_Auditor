@@ -1,0 +1,5 @@
+<!-- Cisco IOS-XE show ip arp: supports standard IPv4 ARPA rows. -->
+<group name="entries*" method="table">
+Internet {{ ip | IP }} {{ age }} {{ mac }} ARPA {{ interface }}
+Internet {{ ip | IP }} {{ age }} {{ mac }} ARPA {{ interface }} *
+</group>
