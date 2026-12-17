@@ -1,0 +1,155 @@
+name: Publish to PyPI
+
+# Publish only when the release marker is committed to main.
+# Keep the marker unchanged when editing code or this workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/RELEASE_VERSION'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalyst-config-auditor-pypi
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate, test and build
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Check out released commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate release version
+        id: release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          marker = Path(".github/RELEASE_VERSION")
+          project_file = Path("pyproject.toml")
+          if not marker.is_file() or not project_file.is_file():
+              raise SystemExit("Missing RELEASE_VERSION or pyproject.toml")
+
+          version = marker.read_text(encoding="utf-8").strip()
+          project = tomllib.loads(project_file.read_text(encoding="utf-8"))["project"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+              raise SystemExit(f"Expected X.Y.Z in RELEASE_VERSION; got {version!r}")
+          if project.get("name", "").replace("_", "-").lower() != "catalyst-config-auditor":
+              raise SystemExit("Unexpected PyPI project name")
+          if project.get("version") != version:
+              raise SystemExit(
+                  f"pyproject.toml version {project.get('version')!r} "
+                  f"does not match release marker {version!r}"
+              )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+          print(f"Preparing v{version}")
+          PY
+
+      - name: Reject an existing Git tag
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.release.outputs.version }}" >/dev/null 2>&1; then
+            echo "::error::Tag v${{ steps.release.outputs.version }} already exists"
+            exit 1
+          fi
+
+      - name: Reject a version already on PyPI
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.error
+          import urllib.request
+          version = "${{ steps.release.outputs.version }}"
+          url = f"https://pypi.org/pypi/catalyst-config-auditor/{version}/json"
+          try:
+              with urllib.request.urlopen(url, timeout=20):
+                  raise SystemExit(f"Version {version} already exists on PyPI")
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+          print(f"PyPI version {version} is available")
+          PY
+
+      - name: Install build and test dependencies
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m pip install -e .
+
+      - name: Run offline tests
+        run: |
+          python -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Validate wheel and source distribution
+        run: python -m twine check dist/*
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish to PyPI (Trusted Publishing)
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/catalyst-config-auditor/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+
+      - name: Publish with PyPI OIDC
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create GitHub Release
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+
+      - name: Create version tag and attach distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          gh release create "v${RELEASE_VERSION}" dist/* \
+            --target "${TARGET_SHA}" \
+            --title "Catalyst Config Auditor v${RELEASE_VERSION}" \
+            --generate-notes
