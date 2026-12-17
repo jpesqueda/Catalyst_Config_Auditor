@@ -1,0 +1,4 @@
+<!-- Cisco IOS-XE show interfaces counters errors: 7-column variant. -->
+<group name="interfaces*" method="table">
+{{ port | re("[A-Za-z]+[0-9][^ ]*") }} {{ align_err }} {{ fcs_err }} {{ xmit_err }} {{ rcv_err }} {{ undersize }} {{ outdiscards }}
+</group>

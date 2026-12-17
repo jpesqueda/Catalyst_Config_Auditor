@@ -1,0 +1,4 @@
+<!-- Cisco IOS-XE show ip interface brief; status can have multiple words. -->
+<group name="interfaces*" method="table">
+{{ interface | re("[A-Za-z]+[0-9][^ ]*") }} {{ ip }} {{ ok }} {{ method }} {{ status | ORPHRASE }} {{ protocol }}
+</group>

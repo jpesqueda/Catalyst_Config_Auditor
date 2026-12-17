@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catalyst-config-auditor"
+version = "1.5.0"
+description = "Read-only Cisco Catalyst IOS-XE collector with offline Excel, YAML and Jinja2 tools"
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["cisco", "catalyst", "ios-xe", "network-automation", "textfsm", "ttp", "excel"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Networking",
+  "Topic :: System :: Systems Administration",
+]
+dependencies = [
+  "netmiko>=4.0",
+  "PyYAML>=6.0",
+  "Jinja2>=3.1",
+  "ttp>=0.9",
+  "ntc-templates>=4.0",
+  "textfsm>=1.1",
+]
+
+[project.optional-dependencies]
+dev = ["build>=1.0", "twine>=5.0", "pytest>=8.0"]
+
+[project.scripts]
+catalyst-auditor = "catalyst_config_auditor.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+catalyst_config_auditor = [
+  "cmd.txt",
+  "variables_selection.yaml",
+  "Custom_Parsers/NTC/*",
+  "Custom_Parsers/TTP/*",
+]

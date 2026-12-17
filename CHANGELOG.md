@@ -1,4 +1,14 @@
-# Changelog
+# CHANGELOG
+
+## v1.5.0 — 2026-12-16
+
+- Five independent modes: `--collect`, `--backup-only`, `--excel`, `--create`, `--create-full`.
+- Include defaulted unconfigured physical ports using `show interfaces status` or `--interfaces-file`.
+- Configurable interface defaults in `variables_selection.yaml`: description, access VLAN, voice VLAN and mode.
+- Remove obsolete `arp_limit_rate`; preserve optional `arp_trust`.
+- New configuration filename `hostname_NEW_CONFIG.txt`; preserve trunk/routed roles.
+- Log creation is opt-in through `--logs`.
+- Package installable via PyPI with `catalyst-auditor` console command.
 
 ## [1.3.9] — 2026-11-04
 - Parse recognized `show` outputs into Excel columns; use a single `RAW` column for unmatched commands.

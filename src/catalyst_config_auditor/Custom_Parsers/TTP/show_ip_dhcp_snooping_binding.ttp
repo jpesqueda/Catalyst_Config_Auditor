@@ -1,0 +1,4 @@
+<!-- Cisco IOS-XE show ip dhcp snooping binding: six-field binding table. -->
+<group name="bindings*" method="table">
+{{ mac | MAC }} {{ ip | IP }} {{ lease }} {{ type }} {{ vlan | DIGIT }} {{ interface }}
+</group>
