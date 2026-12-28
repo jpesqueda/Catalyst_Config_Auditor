@@ -1,7 +1,8 @@
 include Catalyst_Config_Auditor.py
 include README.md LICENSE CHANGELOG.md PROJECT_CONTEXT.md SECURITY.md CONTRIBUTING.md
-include requirements.txt cmd.txt variables_selection.yaml
+include requirements.txt cmd.txt variables_selection.yaml CLI_HELP_v1.5.1.txt
 recursive-include examples *.txt *.j2 *.xlsx *.yaml
 recursive-include tests *.py
 recursive-include src/catalyst_config_auditor *.txt *.yaml *.ttp *.textfsm index
 recursive-include Custom_Parsers *.textfsm *.ttp *.md index
+recursive-include docs *.md

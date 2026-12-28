@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v1.5.1 — 2026-12-16
+
+- New interactive numbered menu for no-argument invocation, with repeat-until-exit.
+- New AIO: one read-only SSH session/device; running-config backup, show commands, Excel and YAML variables.
+- Preserve advanced CLI arguments but hide them in regular `--help`.
+- Interactive file/folder selection for `--excel` and `--create-full`.
+- `--create-full` preserves editable AIO YAML files and generates only missing Jinja2.
+- Explicit `--logs` and `--overwrite` behavior; regression tests for AIO and interactive mode.
+
+
 ## v1.5.0 — 2026-12-16
 
 - Five independent modes: `--collect`, `--backup-only`, `--excel`, `--create`, `--create-full`.

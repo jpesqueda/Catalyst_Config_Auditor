@@ -1,4 +1,24 @@
-# Catalyst Config Auditor v1.5.0
+# Catalyst Config Auditor v1.5.1
+
+## Novedades de v1.5.1
+
+- Ejecuta `catalyst-auditor` sin argumentos para abrir el menú interactivo (opciones 1 a 6 y salir).
+- Nuevo `-AIO` / `--aio` / `--all-in-one`: backup, comandos show, Excel y extracción de `var_main.yaml` y `var_interfaces.yaml` en una sola recolección SSH por dispositivo.
+- Las opciones avanzadas siguen disponibles pero están ocultas del `--help` principal. Consulta `docs/ADVANCED_OPTIONS.md`.
+- `--create-full` utiliza los YAML ya generados por AIO sin sobrescribir tus cambios; crea los Jinja2 faltantes.
+- No se generan logs salvo con `--logs`.
+
+```powershell
+py -m pip install --upgrade catalyst-config-auditor
+catalyst-auditor --version
+catalyst-auditor
+catalyst-auditor -hf hosts.txt -AIO -u admin
+```
+
+> **Seguridad:** las operaciones SSH son de lectura; los archivos YAML pueden contener secretos del running-config y no deben publicarse en repositorios.
+
+---
+
 
 Automatización de Cisco Catalyst IOS-XE para **recolección SSH de solo lectura**, exportación Excel offline y generación de archivos YAML/Jinja2 y borradores de configuración. Funciona en Windows con Python 3.10+. El script **no aplica configuraciones** a dispositivos.
 

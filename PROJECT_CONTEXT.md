@@ -1,20 +1,17 @@
 # Catalyst Config Auditor — Project Context
 
-- Project: Catalyst Config Auditor
-- Current Version: 1.5.0
-- Repository: jpesqueda/Catalyst_Config_Auditor
-- PyPI distribution: catalyst-config-auditor
-- Command: catalyst-auditor
-- Python: >=3.10
-- Environment: Windows PowerShell or supported Python OS
-- Core: read-only SSH collection (Netmiko), YAML (PyYAML), Jinja2 rendering
-- Excel: Python stdlib ZIP/XML; optional TTP/NTC/Custom parsers and RAW fallback
-- Modes: --collect, --backup-only, --excel, --create, --create-full
-- CLI output: concise; logging only with --logs
-- Interface extraction: all physical ports from status inventory, with configurable access defaults; do not invent unobserved ports
-- Generate: var_main.yaml, var_interfaces.yaml, template_main.j2, template_interfaces.j2, hostname_NEW_CONFIG.txt
-- Preserve trunk and routed interfaces; omit arp_limit_rate; include arp_trust only when present
-- Tests: python -m unittest discover -s tests -v
-- Build: python -m build; python -m twine check dist/*
-- Release gate: .github/RELEASE_VERSION changed in main, matching pyproject.toml
-- Security: NEVER commit actual switch backups, passwords, or sensitive inventory
+Current Version: **1.5.1**
+
+Environment: Windows 10/11, Python >=3.10, Netmiko, PyYAML, Jinja2, TTP and TextFSM; no Genie/pyATS dependency. Distribution: catalyst-config-auditor. Executable: catalyst-auditor.
+
+Modes: --collect, --backup-only, --excel, --create, --create-full, -AIO / --aio / --all-in-one. Running without options opens an interactive numbered menu that loops until Exit. CLI remains scriptable. Advanced options are hidden from --help but still supported.
+
+-AIO: one read-only SSH session per device; save running-config, Commands_Output.txt, Excel and the YAML pair var_main.yaml and var_interfaces.yaml. AIO does not render configurations or generate templates.
+
+Interfaces: enumerate all physical ports using saved show interfaces status or --interfaces-file. No fabricated ports. Apply configurable defaults for access ports (description Change Me!, access_vlan 1, voice_vlan 2, mode access); routed and trunk preserved. Do not output arp_limit_rate; arp_trust only when configured.
+
+--create-full: use main+interface YAML and Jinja2; after AIO, create only missing templates and preserve existing YAML edits. Generated filename hostname_NEW_CONFIG.txt.
+
+Logging: off by default; only --logs creates log files. --overwrite is opt-in. No device configuration deployment. Never commit real running-config or credentials.
+
+Release: GitHub Actions workflow .github/workflows/publish-pypi.yml publishes to PyPI only on .github/RELEASE_VERSION change. Check tests and packaging before modifying marker.
